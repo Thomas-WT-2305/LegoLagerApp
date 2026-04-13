@@ -1,0 +1,53 @@
+﻿@using LegoLagerApp.Controllers
+@model List<Product>
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="row">
+    <div class="col">
+        <form asp-action="Index" method="get">
+            <input type="text" name="search" id="search">
+            Kategorie: <select name="category" id="">
+                <option>Alle</option>
+            </select>
+            Lagerstatus: <select name="stockfilter">
+                <option value="@(StockFilter.All)">Alle</option>
+                <option value="@(StockFilter.InStock)">Lagernd</option>
+                <option value="@(StockFilter.OutOfStock)">Nicht Lagernd</option>
+            </select>
+            Preis von: <input type="text" name="minPrice">
+            bis: <input type="text" name="maxPrice">
+            <button>Suchen</button>
+            <a asp-action="Index" class="text-danger">X Filter zurücksetzen</a>
+        </form>
+    </div>
+</div>
+<div class="row">
+    <div class="col">
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>Bild</th>
+                <th>Name</th>
+                <th>Kategorie</th>
+                <th>Lagerstand</th>
+                <th>Preis</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var product in Model)
+            {
+                <tr>
+                    <td><img style="width: 80px" alt="productImage" src="@product.ImageUrl"></td>
+                    <td>@product.Name</td>
+                    <td>@product.Category</td>
+                    <td>@product.Stock</td>
+                    <td>@product.Price</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

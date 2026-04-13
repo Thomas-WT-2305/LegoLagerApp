@@ -1,0 +1,18 @@
+@model Product
+@{
+    ViewData["Title"] = "NewProduct";
+}
+
+<h2>Neues Produkt</h2>
+
+<form asp-action="NewProduct" method="post" enctype="multipart/form-data">
+    <div>
+        <label asp-for="Name"></label>
+        <input type="text" asp-for="Name"><br>
+    </div>
+    <input type="text" placeholder="Beschreibung" asp-for="Description"><br>
+    <input type="text" placeholder="Preis" asp-for="Price"><br>
+    <input type="text" placeholder="Kategorie" asp-for="Category"><br>
+    <input type="file" name="productImage"><br>
+    <input class="btn btn-outline-primary" type="submit" value="Produkt Erstellen">
+</form>
