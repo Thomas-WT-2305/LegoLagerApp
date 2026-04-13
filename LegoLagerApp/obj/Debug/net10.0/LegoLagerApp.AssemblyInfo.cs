@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LegoLagerApp")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+be80d7a086212a61f133b83ae9ef8625b683f059")]
 [assembly: System.Reflection.AssemblyProductAttribute("LegoLagerApp")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LegoLagerApp")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
