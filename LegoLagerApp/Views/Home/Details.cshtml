@@ -1,0 +1,149 @@
+@model Product
+
+@{
+    ViewData["Title"] = "Details";
+    var salestotal = Model.Sales.Sum(o => o.UnitPrice* o.Quantity);
+    var ordertotal = Model.Orders.Sum(o => o.UnitPrice* o.Quantity);
+    
+    var salescount = Model.Sales.Count;
+    var ordercount = Model.Orders.Count;
+    
+    var totalsum = ordertotal - salestotal;
+    var totalcount = ordercount - salescount;
+}
+
+<h2>Produktdetails</h2>
+<div class="row">
+    <div class="col">
+
+        <h3>@Model.Name</h3>
+        <p>@Model.Description</p>
+        <p>Lagerstand: @Model.Stock</p>
+        <img style="width: 80px" alt="productImage" src="@Model.ImageUrl"/>
+        <form asp-action="NewPrice" method="post">
+            <div>
+                <input type="hidden" name="id" value="@Model.Id">
+                <label class="form-control" asp-for="Price">Nettopreis</label>
+                <input class="form-control" name="newPrice" asp-for="Price">
+            </div>
+            <button type="submit" class="btn btn-primary">Abschicken</button>
+        </form>
+    </div>
+    <div class="col">
+        <h3>Produktstatistik</h3>
+        <p>Einkäufe gesamt: @ordertotal€ (@ordercount) </p>
+        <p>Varkäufe gesamt: @salestotal€ (@salescount)</p>
+        <p>Gesamt: @totalsum€ (@totalcount)</p>
+    </div>
+</div>
+<div class="row">
+    <div class="col">
+        <h3>Einkäufe</h3>
+        <form asp-action="ProductOrder" method="post">
+            <input type="hidden" name="id" value="@Model.Id">
+            <input name="quantity" type="number" min="1">
+            <input name="ordertOn" type="date">
+            <button>Einkaufen</button>
+        </form>
+        <table class="table table-sm table-striped">
+            <thead>
+            <tr>
+                <th>Stückzahl</th>
+                <th>Stückpreis</th>
+                <th>Erwartet Am</th>
+                <th>Lieferdatum</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var order in Model.Orders)
+            {
+                <tr>
+                    <td>@order.Quantity</td>
+                    <td>@order.UnitPrice€</td>
+                    <td>@order.OrdertOn.ToShortDateString()</td>
+                    <td>
+                        @if (order.ShippedOn == null)
+                        {
+                            <form method="post" asp-action="OrderDelivered">
+                                <input type="hidden" name="orderId" value="@order.Id">
+                                <input type="hidden" name="orderId" value="@Model.Id">
+                                <button class="btn btn-sm btn-primary">Liefern</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span>@order.ShippedOn?.ToShortDateString()</span>
+                        }
+                    </td>
+                    <td>
+                        @if (order.ShippedOn == null)
+                        {
+                            <form asp-action="DeleteOrder" method="post">
+                                <input type="hidden" name="orderId" value="@order.Id">
+                                <input type="hidden" name="productId" value="@Model.Id">
+                                <button class="btn btn-sm btn-danger">Löschen</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="col">
+        <h3>Verkäufe</h3>
+        <form asp-action="ProductOrder" method="post">
+            <input type="hidden" name="id" value="@Model.Id">
+            <input name="companyname" placeholder="Firmenname" type="text">
+            <input  type="date">
+            
+            <button>Verkaufeintrag</button>
+        </form>
+        <table class="table table-sm table-striped">
+            <thead>
+            <tr>
+                <th>Stückzahl</th>
+                <th>Stückpreis</th>
+                <th>Erwartet Am</th>
+                <th>Lieferdatum</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var order in Model.Orders)
+            {
+                <tr>
+                    <td>@order.Quantity</td>
+                    <td>@order.UnitPrice€</td>
+                    <td>@order.OrdertOn.ToShortDateString()</td>
+                    <td>
+                        @if (order.ShippedOn == null)
+                        {
+                            <form method="post" asp-action="OrderDelivered">
+                                <input type="hidden" name="orderId" value="@order.Id">
+                                <input type="hidden" name="orderId" value="@Model.Id">
+                                <button class="btn btn-sm btn-primary">Liefern</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span>@order.ShippedOn?.ToShortDateString()</span>
+                        }
+                    </td>
+                    <td>
+                        @if (order.ShippedOn != null)
+                        {
+                            <form asp-action="DeleteOrder" method="post">
+                                <input type="hidden" name="orderId" value="@order.Id">
+                                <input type="hidden" name="productId" value="@Model.Id">
+                                <button class="btn btn-sm btn-danger">Löschen</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

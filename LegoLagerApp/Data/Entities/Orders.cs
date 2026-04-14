@@ -8,7 +8,6 @@ public class Orders
     public DateTime OrdertOn { get; set; }
     public DateTime? ShippedOn { get; set; }
     
-    
     public int ProductId { get; set; }
     public Product Product { get; set; } = null!;
 }

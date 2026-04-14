@@ -27,6 +27,7 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index(
         string search,
+        string category,
         decimal? minPrice,
         decimal? maxPrice,
         StockFilter? stockFilter)
@@ -49,10 +50,22 @@ public class HomeController : Controller
         if (stockFilter is StockFilter.OutOfStock)
             productsQuery = productsQuery
                 .Where(p => p.Stock == 0);
+        if (!string.IsNullOrEmpty(category))
+            productsQuery = productsQuery
+                .Where(p => p.Category == category);
+
 
         var products = await productsQuery.ToListAsync();
 
-        return View(products);
+        var categories = await _context.Products.Select(p => p.Category).Distinct().ToListAsync();
+
+        var searchViewModel = new SearchViewModel
+        {
+            Categories = categories,
+            Products = products,
+        };
+
+        return View(searchViewModel);
     }
 
     public IActionResult Privacy()
@@ -73,7 +86,8 @@ public class HomeController : Controller
         decimal price,
         string category,
         IFormFile? productImage
-        ) {
+    )
+    {
         //BildUpload
         var relativeImagePath = "";
 
@@ -99,9 +113,87 @@ public class HomeController : Controller
         return RedirectToAction("Index");
     }
 
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var product = await _context.Products
+            .Include(p => p.Orders)
+            .Include(p => p.Sales)
+            .FirstOrDefaultAsync(p => p.Id == id);
+        return View(product);
+    }
+
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> NewPrice(int id, decimal newPrice)
+    {
+        var product = await _context.Products.FindAsync(id);
+        if (product is null)
+            return NotFound();
+
+        product.Price = newPrice;
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    public async Task<IActionResult> ProductOrder(int id, int quantity, DateTime ordertOn)
+    {
+        var order = new Orders
+        {
+            ProductId = id,
+            Quantity = quantity,
+            OrdertOn = ordertOn,
+            ShippedOn = null,
+        };
+
+        var rngPercentage = Random.Shared.Next(5, 11);
+        var positiveOrNegative = Random.Shared.Next(0, 2);
+        if (positiveOrNegative == 1) rngPercentage *= -1;
+
+        var product = await _context.Products.FindAsync(id);
+        if (product != null) order.UnitPrice = product.Price * (1 + (rngPercentage / 100m));
+
+        _context.Orders.Add(order);
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    public async Task<IActionResult> DeleteOrder(int orderId, int productId)
+    {
+        // await _context.Orders
+        //     .Where(o => o.Id == orderId)
+        //     .ExecuteDeleteAsync();
+
+        var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+        if (order.ShippedOn is null)
+        {
+            _context.Orders.Remove(order);
+            await _context.SaveChangesAsync();
+        }
+
+        return RedirectToAction(nameof(Details), new { id = productId });
+    }
+
+    public async Task<IActionResult> OrderDelivered(int orderId, int productId)
+    {
+        var order = await _context.Orders.FirstOrDefaultAsync(o => o.Id == orderId);
+        if (order is null) return NotFound();
+
+        order.ShippedOn = DateTime.Now;
+        var product = await _context.Products.FindAsync(productId);
+        if (product is null) return NotFound();
+        product.Stock += order.Quantity;
+        
+        _context.Orders.Update(order);
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Details), new { id = productId });
     }
 }

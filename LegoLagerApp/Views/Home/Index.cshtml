@@ -1,5 +1,5 @@
 ﻿@using LegoLagerApp.Controllers
-@model List<Product>
+@model SearchViewModel
 
 @{
     ViewData["Title"] = "Home Page";
@@ -10,7 +10,11 @@
         <form asp-action="Index" method="get">
             <input type="text" name="search" id="search">
             Kategorie: <select name="category" id="">
-                <option>Alle</option>
+                <option value="">Alle</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category">@category</option>
+                }
             </select>
             Lagerstatus: <select name="stockfilter">
                 <option value="@(StockFilter.All)">Alle</option>
@@ -20,7 +24,7 @@
             Preis von: <input type="text" name="minPrice">
             bis: <input type="text" name="maxPrice">
             <button>Suchen</button>
-            <a asp-action="Index" class="text-danger">X Filter zurücksetzen</a>
+            <a asp-action="Index" class="btn btn-danger">Filter zurücksetzen</a>
         </form>
     </div>
 </div>
@@ -34,10 +38,11 @@
                 <th>Kategorie</th>
                 <th>Lagerstand</th>
                 <th>Preis</th>
+                <th></th>
             </tr>
             </thead>
             <tbody>
-            @foreach (var product in Model)
+            @foreach (var product in Model.Products)
             {
                 <tr>
                     <td><img style="width: 80px" alt="productImage" src="@product.ImageUrl"></td>
@@ -45,6 +50,9 @@
                     <td>@product.Category</td>
                     <td>@product.Stock</td>
                     <td>@product.Price</td>
+                    <td>
+                        <a asp-route-id="@product.Id" asp-action="Details" class="btn btn-sm btn-primary" asp->Details</a>
+                    </td>
                 </tr>
             }
             </tbody>
